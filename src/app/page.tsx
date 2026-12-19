@@ -22,12 +22,13 @@ useEffect(()=>{
   setAuthReady(true);
   setPage(session?.user?"Overview":"Sign in");
  });
- supabase.auth.getUser().then(({data,error})=>{
+ supabase.auth.getSession().then(({data,error})=>{
   if(!alive)return;
   if(error)setNotice(error.message);
-  setCurrentUser(data.user);
+  const user=data.session?.user??null;
+  setCurrentUser(user);
   setAuthReady(true);
-  setPage(data.user?"Overview":"Sign in");
+  setPage(user?"Overview":"Sign in");
  });
  return ()=>{alive=false;subscription.unsubscribe();};
 },[supabase]);
