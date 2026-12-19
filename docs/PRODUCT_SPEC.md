@@ -8,69 +8,122 @@ The Budgeter is a personal finance product that makes recording money movements 
 
 Help a person understand where their money goes, what is changing, and what they can reasonably do next.
 
-**The Budgeter must deliver meaningful financial intelligence even when every automated ingestion service is unavailable.**
+**The Budgeter must remain useful even when AI, connectivity, and automated ingestion services are unavailable.**
 
 ## Product pillars
 
-### 1. Effortless transaction capture
-- Manual entry is a first-class input method, not a temporary workaround.
-- The interface should minimise typing with sensible defaults, fast category selection, recent payees/descriptions, and clear amount entry.
-- Input should be comfortable on mobile and desktop, accessible by keyboard, and forgiving of mistakes.
-- Users can edit or delete records and understand their transaction history.
+### 1. Conversational transaction capture
 
-### 2. Flexible ingestion
-- Manual entry, pasted SMS alerts, connected email, and future bank APIs are input channels into one transaction pipeline.
-- Every channel maps into a canonical transaction representation.
-- Extracted data is validated and uncertain fields are shown for review before saving.
-- Deduplication prevents repeated notifications and cross-channel duplicates where identifiable.
+- Natural-language capture is the primary transaction-entry experience.
+- Users can type naturally, including shorthand, typos, colloquial phrasing, and incomplete sentences.
+- Example inputs include "fuel 30000 today", "spent 12k on lunch", and "got paid 450k from work".
+- The AI interprets the user's intent and proposes one or more structured transaction drafts.
+- Users can dictate through the device's existing speech-to-text keyboard capability; custom speech recognition is not required for the first release.
+- A conventional manual form remains available as a fallback and for precise editing.
+- The product must support corrections and follow-up context within an active draft (for example, "actually it was 35k").
+- The AI must distinguish a correction to an existing draft from a new transaction.
+
+### 2. Trustworthy transaction records
+
+- Every input channel maps to the same canonical transaction representation.
+- AI output is a proposed structured object, never executable SQL.
+- The application validates all fields and owns all database writes.
+- The user can inspect and edit the proposed transaction before it is saved.
+- Uncertain or missing essential information must be clarified rather than invented.
+- Financial calculations are deterministic and performed by SQL/application code.
+- Multi-user isolation is enforced at the database layer.
 
 ### 3. Financial intelligence
+
 - Explain spending patterns and changes over time.
 - Surface recurring costs and unusual transactions.
 - Answer natural-language questions using the user's own records.
 - Help users evaluate affordability and realistic savings scenarios.
 - Clearly separate calculated facts, inferences, and suggestions.
 - Never invent missing transaction data or imply that incomplete records represent a complete financial picture.
+- AI-generated explanations must be grounded in deterministic query results.
 
-### 4. Trustworthy financial records
-- Financial calculations are deterministic and performed by SQL/application code.
-- AI receives only the minimum computed context needed to explain or reason about a question.
-- Users can inspect the underlying transactions behind totals and insights.
-- Multi-user isolation is enforced at the database layer.
+### 4. Flexible ingestion
+
+- Conversational text, dictation, manual form entry, and future external sources feed one transaction pipeline.
+- SMS import is deferred from the first usable release. It may return as an optional import channel if user research demonstrates value; it is not the foundation of transaction capture.
+- Email and future bank integrations remain possible adapters, not separate transaction systems.
+- Imported records are validated, deduplicated where possible, and reviewed when uncertain.
 
 ## MVP scope
 
 1. Registration, sign-in, and sign-out.
-2. Manual income and expense entry.
-3. Transaction list with edit/delete, search, and filters.
-4. Dashboard with income, expenses, net movement, category summaries, and recent activity.
-5. Basic AI assistant answering questions grounded in real transaction data.
-6. Initial SMS paste/import flow with extraction preview and correction.
-7. Offline-capable manual capture and automatic sync.
-8. Duplicate prevention and visible sync recovery.
+2. Conversational natural-language transaction capture returning structured drafts.
+3. Device keyboard dictation as a speech-to-text input method.
+4. Review, edit, confirm, and save flow for transaction drafts.
+5. Multiple transactions from one input, with separate drafts.
+6. Follow-up clarification and correction within the current capture interaction.
+7. Manual transaction form as a reliable fallback.
+8. Transaction list with edit/delete, search, and filters.
+9. Dashboard with income, expenses, net movement, category summaries, and recent activity.
+10. Basic AI assistant answering questions grounded in real transaction data.
+11. Offline-capable manual capture and automatic sync.
+12. Duplicate prevention and visible sync recovery.
+
+## Later phases
+
+- Full voice conversation with spoken responses and multi-turn interaction.
+- SMS paste/import adapter, if validated by user need.
+- Gmail monitoring, followed by Outlook; Yahoo can be evaluated later.
+- Direct bank/open-banking integrations.
+- More advanced recurring-payment detection and financial coaching.
 
 ## Not required for the first usable release
 
+- Custom speech recognition or always-listening microphone behaviour.
 - Direct bank API integrations.
 - Automatic Gmail/Outlook/Yahoo monitoring.
 - Complex investment, lending, or tax features.
 - Multi-currency conversion unless explicitly designed and tested.
 - AI-generated financial totals without deterministic backing calculations.
 
+## Transaction interpretation rules
+
+- Required facts for a saved transaction include transaction type, positive amount, currency, and transaction date.
+- NGN is the default currency for the initial Nigerian use case, but the user must be able to correct it.
+- Resolve relative dates such as "today" using the user's configured timezone and the current date supplied by the server.
+- Convert major-unit amounts to integer minor units in trusted application code; never rely on floating-point arithmetic for persisted money.
+- Description should reflect what the user actually said, with spelling normalised only when meaning is clear.
+- Category is a helpful classification, not a fact. It may be suggested by AI, left uncategorised, and corrected by the user.
+- A merchant or payee must not be invented from a vague description.
+- If an essential fact is missing or ambiguous, ask a concise clarification.
+- If several transactions are mentioned, create separate drafts and preserve the association between each amount and description.
+- A model's self-reported confidence is advisory only. The application must apply explicit validation and clarification rules.
+
+## Confirmation and trust
+
+- AI interpretation creates drafts; it does not silently write financial records.
+- The initial experience should show a clear review card with amount, type, description, category, and date.
+- Users can edit individual fields before confirming.
+- High-confidence drafts may be presented as ready for one-tap confirmation, but are still visible to the user before persistence.
+- Ambiguous drafts remain unsaved until clarified.
+- Never claim a transaction was saved until the database confirms success.
+- Keep a clear distinction between pending/offline records and server-synchronised records.
+
 ## Experience principles
 
-- Make the common action obvious: record a transaction quickly.
+- Make the common action obvious: tell Budgeter what happened.
 - Do not make the user understand accounting terminology to use the app.
-- Use progressive disclosure: keep quick entry simple while allowing optional details.
+- Keep the capture surface conversational and uncluttered.
+- Provide a visible manual fallback.
 - Provide immediate feedback after local save and clear sync status.
 - Make dashboards actionable, not decorative.
 - Avoid judgemental language about spending.
 - Treat data quality as visible: users should know when records are incomplete.
+- Ask one useful clarification at a time rather than presenting a long form.
 
 ## Initial success criteria
 
-- A user can record a normal transaction in a few seconds.
-- The transaction is visible immediately and remains available offline until sync.
+- A user can describe a straightforward transaction in one short phrase and reach a reviewable draft in a few seconds.
+- Common permutations, shorthand, and minor typos are interpreted without requiring a rigid syntax.
+- The system correctly separates multiple transactions in one utterance.
+- Ambiguous essential facts trigger clarification instead of fabricated values.
+- A user can edit and confirm a draft, and the resulting record is stored through the authenticated transaction pipeline.
+- Manual entry remains usable when AI or network access is unavailable.
 - Dashboard totals reconcile exactly with transaction records.
 - A user can ask a practical question and receive an answer based on computed data from their own account.
-- The product remains useful when SMS parsing and all other AI services are unavailable.
