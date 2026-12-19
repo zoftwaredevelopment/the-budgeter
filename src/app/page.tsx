@@ -18,7 +18,7 @@ useEffect(()=>{
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
   if(!alive)return;
   setCurrentUser(session?.user??null);
-  if(!session)setTx([]);
+  if(!session){setTx([]);setNotice("");}
   setAuthReady(true);
   setPage(session?.user?"Overview":"Sign in");
  });
