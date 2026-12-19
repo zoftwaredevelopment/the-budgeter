@@ -18,6 +18,7 @@ useEffect(()=>{
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
   if(!alive)return;
   setCurrentUser(session?.user??null);
+  if(!session)setTx([]);
   setAuthReady(true);
   setPage(session?.user?"Overview":"Sign in");
  });
@@ -31,7 +32,7 @@ useEffect(()=>{
  return ()=>{alive=false;subscription.unsubscribe();};
 },[supabase]);
 useEffect(()=>{
- if(!authReady||!currentUser){if(authReady)setTx([]);return;}
+ if(!authReady||!currentUser)return;
  let cancelled=false;
  async function loadTransactions(){
   const {data,error}=await supabase.from("transactions").select("id,description,category,amount_minor,transaction_type,occurred_on").order("occurred_on",{ascending:false}).order("created_at",{ascending:false});
