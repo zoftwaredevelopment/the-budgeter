@@ -14,6 +14,11 @@ export default function Home(){
 const [page,setPage]=useState<Page>("Overview"),[tx,setTx]=useState<Tx[]>([]),[modal,setModal]=useState(false),[kind,setKind]=useState<"expense"|"income">("expense"),[amount,setAmount]=useState(""),[desc,setDesc]=useState(""),[cat,setCat]=useState("Food & drink"),[date,setDate]=useState(today()),[query,setQuery]=useState(""),[sms,setSms]=useState(""),[question,setQuestion]=useState(""),[answer,setAnswer]=useState(""),[notice,setNotice]=useState(""),[mobile,setMobile]=useState(false),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[name,setName]=useState(""),[visible,setVisible]=useState(false),[currentUser,setCurrentUser]=useState<User|null>(null),[authReady,setAuthReady]=useState(false),[authBusy,setAuthBusy]=useState(false);
 const supabase=useMemo(()=>createClient(),[]);
 useEffect(()=>{
+ if(!notice||page==="Sign in"||page==="Create account")return;
+ const timeout=window.setTimeout(()=>setNotice(""),4000);
+ return ()=>window.clearTimeout(timeout);
+},[notice,page]);
+useEffect(()=>{
  let alive=true;
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
   if(!alive)return;
