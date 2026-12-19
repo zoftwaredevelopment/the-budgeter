@@ -1,2 +1,41 @@
-# the-budgeter
-A personal budget planning and tracking application.
+# The Budgeter
+
+A personal finance app designed to make tracking money faster and more useful than a spreadsheet.
+
+The Budgeter combines flexible transaction capture, clear financial reporting, and AI-powered financial intelligence. Manual entry, SMS, email, and future bank integrations are different ways to feed one shared transaction pipeline.
+
+## Product principle
+
+**The Budgeter must deliver meaningful financial intelligence even when every automated ingestion service is unavailable.**
+
+Automation should make capture more convenient; it must not be a prerequisite for the product to be valuable.
+
+## Planned MVP
+
+- Secure account registration and sign-in.
+- Fast, polished manual income and expense entry.
+- Transaction history with search and filters.
+- Dashboard with accurate income, expense, balance, and category summaries.
+- AI-assisted financial questions and insights grounded in the user's own records.
+- SMS alert import with review and correction before saving.
+- Offline-capable manual capture with automatic synchronisation.
+- Duplicate prevention and recoverable sync failures.
+
+## Architecture direction
+
+- Next.js App Router, TypeScript, and Tailwind CSS.
+- Supabase for PostgreSQL, authentication, and row-level security.
+- Vercel for application hosting.
+- Server-side AI integration behind a provider-independent interface.
+- SQL/application code performs all financial arithmetic; AI explains and contextualises computed results.
+- Manual, SMS, email, and bank API inputs share a normalisation, validation, and deduplication pipeline.
+
+See [Product specification](docs/PRODUCT_SPEC.md), [Architecture](docs/ARCHITECTURE.md), and [Quality assurance checklist](QUALITY_ASSURANCE.md).
+
+## Development status
+
+This repository contains the product foundation and implementation plan. The application scaffold and features will be added incrementally, with each stage kept runnable and testable.
+
+## Local development
+
+Application setup instructions will be added with the first application scaffold. Never commit real credentials or .env files. Use .env.example for variable names and document where each secret is configured.
