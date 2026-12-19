@@ -47,4 +47,4 @@ Requirements: Node.js 20.9 or newer and npm.
 3. Run `npm run dev`.
 4. Open `http://localhost:3000`.
 
-The current dashboard is an interactive UI prototype. Transactions are held in React state only and reset on refresh; Supabase authentication, durable storage, and synchronisation are the next implementation step. Never commit real credentials or .env files. Use .env.example for variable names and configure secrets in your deployment environment.
+The current dashboard is an interactive UI prototype. Transactions are held in React state only and reset on refresh; Supabase authentication, durable storage, and synchronisation are the next implementation step. Copy `.env.example` to `.env.local` and fill in the Supabase Project URL and Publishable key from the Supabase dashboard. `.env.local` is ignored by Git. Never commit real credentials or `.env` files. The current dashboard is still a frontend preview; the next implementation step is connecting authentication and transaction CRUD to Supabase.
