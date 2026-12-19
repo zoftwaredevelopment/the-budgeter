@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChevronDown, CircleHelp, Command,
   CreditCard, LayoutDashboard, Plus, Search, Settings2, Sparkles,
-  Wallet, X,
+  Wallet,
 } from 'lucide-react';
 
 type Transaction = {
