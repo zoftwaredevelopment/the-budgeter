@@ -171,7 +171,7 @@ export default function Home() {
               </div>
               <button type="submit" className="primary-btn w-full"><Plus size={15}/> Add transaction</button>
               {notice && <p role="status" className="mt-3 text-center text-[11px] font-semibold text-emerald-700">{notice}</p>}
-              <p className="mt-3 text-center text-[10px] text-slate-400">Quick, private to this preview, and always editable.</p>
+              <p className="mt-3 text-center text-[10px] text-slate-400">Preview only — entries reset when you refresh.</p>
             </form>
 
             <div id="insights" className="overflow-hidden rounded-[19px] bg-[#eaf2e9] p-5">
