@@ -67,3 +67,15 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Important edge cases:** Support multiple transactions in one utterance; distinguish corrections from new transactions; ask concise follow-up questions when amount, transaction type, or date is ambiguous; never silently invent missing financial facts. Keep deterministic totals and database writes outside the model.
 - **Implementation status:** Product direction discussed only. No code or schema changes made in this entry. Needs a revised MVP scope and interaction design before implementation.
 - **Content angle:** Moving from rigid transaction forms and unreliable bank-alert descriptions to intent-based financial data capture; why AI should interpret natural language while deterministic application code remains responsible for validation and persistence.
+
+
+## 2026-12-19 — Product specification revised for conversational capture
+
+- **Decision:** Reframed natural-language transaction capture as the primary MVP experience. SMS extraction is deferred as an optional future adapter rather than the centre of transaction entry.
+- **Product spec update:** `docs/PRODUCT_SPEC.md` now defines typed natural-language input, device keyboard dictation, structured transaction drafts, multi-transaction utterances, clarification/correction, review and confirmation, and a manual fallback.
+- **Architecture update:** `docs/ARCHITECTURE.md` now separates untrusted AI interpretation from the canonical database model and trusted persistence service. The model proposes structured drafts; server-side validation and the authenticated transaction service own all writes. It also documents the future voice-chat phase and offline behaviour when AI is unavailable.
+- **Safety and data integrity rules:** No model-generated SQL; no direct database write capability for the extraction model; no invented essential facts; category remains optional/editable; user identity is derived from the verified server session; financial totals remain deterministic.
+- **Implementation status:** Documentation only. No application code, database schema, or deployment changed.
+- **Commits:** Product spec `e7149fb`; architecture `c9a92aa`.
+- **Verification:** Both documentation updates committed successfully. Runtime behaviour not applicable; implementation has not started.
+- **Content angle:** Designing an AI-first interface without giving AI authority over financial records—separating interpretation, validation, user consent, and persistence.
