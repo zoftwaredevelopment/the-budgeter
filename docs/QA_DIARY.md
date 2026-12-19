@@ -41,3 +41,9 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Additional layout protection:** Use the dynamic viewport height and safe-area-aware bottom padding for the sidebar.
 - **Verification:** Code committed; verify on a narrow mobile viewport, including the account block and sign-out control.
 - **Content angle:** Mobile navigation needs an intentional layer order, a dismissal target, and safe-area handling—not just a slide-in animation.
+
+### Removed redundant “Workspace” breadcrumb
+- **Reported issue:** The top navigation displayed “Workspace › [current page]”, although the app already has a clear sidebar and page context.
+- **Decision:** Remove the generic “Workspace” label and breadcrumb separator; retain only the current page title beside the hamburger button.
+- **Fix:** Simplified the top-header label in `src/app/page.tsx`.
+- **Content angle:** Reducing interface noise by removing navigation labels that add no useful context.
