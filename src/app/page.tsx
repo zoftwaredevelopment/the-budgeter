@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChevronDown, CircleHelp, Command,
   CreditCard, LayoutDashboard, Plus, Search, Settings2, Sparkles,
@@ -27,7 +28,7 @@ export default function Home() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Food & dining');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [notice, setNotice] = useState('');
@@ -43,7 +44,7 @@ export default function Home() {
   );
   const visibleTransactions = showAll ? filtered : filtered.slice(0, 5);
 
-  function addTransaction(event: React.FormEvent<HTMLFormElement>) {
+  function addTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = Number(amount);
     if (!Number.isFinite(parsed) || parsed <= 0 || !description.trim()) return;
