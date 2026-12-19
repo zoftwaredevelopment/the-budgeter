@@ -38,4 +38,13 @@ This repository contains the product foundation and implementation plan. The app
 
 ## Local development
 
-Application setup instructions will be added with the first application scaffold. Never commit real credentials or .env files. Use .env.example for variable names and document where each secret is configured.
+## Run locally
+
+Requirements: Node.js 20.9 or newer and npm.
+
+1. Clone this repository.
+2. Run `npm install`.
+3. Run `npm run dev`.
+4. Open `http://localhost:3000`.
+
+The current dashboard is an interactive UI prototype. Transactions are held in React state only and reset on refresh; Supabase authentication, durable storage, and synchronisation are the next implementation step. Never commit real credentials or .env files. Use .env.example for variable names and configure secrets in your deployment environment.
