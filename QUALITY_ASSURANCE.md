@@ -3,6 +3,7 @@
 Use this checklist before considering a feature complete. Add tests where practical and keep this document updated as the product evolves.
 
 ## Authentication and access
+- [ ] Authentication status messages clear when the user signs out.
 - [ ] A user can register, sign in, and sign out.
 - [ ] Unauthenticated visitors cannot access private financial records.
 - [ ] User A cannot read, modify, or delete User B's transactions.
@@ -76,6 +77,11 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] First Bank can continue using SMS as a fallback.
 - [ ] Email ingestion does not require the user to keep the app open.
 - [ ] Gmail, Outlook, and any later Yahoo connector feed the same provider-independent ingestion pipeline.
+
+## Mobile navigation and responsive layout
+- [ ] Opening the hamburger menu keeps the account and sign-out block visible above the mobile bottom navigation.
+- [ ] Tapping outside the open sidebar closes it.
+- [ ] Selecting a sidebar destination closes the mobile menu.
 
 ## Reliability and deployment
 - [ ] App works on desktop and mobile browsers.
