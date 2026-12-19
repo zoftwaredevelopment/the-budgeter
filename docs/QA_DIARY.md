@@ -47,3 +47,11 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Decision:** Remove the generic “Workspace” label and breadcrumb separator; retain only the current page title beside the hamburger button.
 - **Fix:** Simplified the top-header label in `src/app/page.tsx`.
 - **Content angle:** Reducing interface noise by removing navigation labels that add no useful context.
+
+### Toast notifications did not dismiss automatically
+- **Reported symptom:** After a successful sign-in, the confirmation toast remained on screen until the user manually pressed its close (X) control.
+- **Root cause:** The toast was only cleared by its explicit close button; there was no automatic dismissal lifecycle.
+- **Fix:** Added a React effect that clears workspace toast notices after four seconds. The timer resets when the notice changes and is cleaned up when the component/effect changes, preventing an old timer from clearing a newer message. Inline sign-up/confirmation messages on the authentication form are deliberately excluded from this toast timer.
+- **File:** `src/app/page.tsx`.
+- **Verification:** Code committed; confirm the deployed sign-in toast disappears automatically after approximately four seconds.
+- **Content angle:** Toasts should communicate briefly without requiring users to clean up the interface themselves; timer cleanup matters when notifications change quickly.
