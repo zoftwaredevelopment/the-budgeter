@@ -55,3 +55,15 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **File:** `src/app/page.tsx`.
 - **Verification:** Code committed; confirm the deployed sign-in toast disappears automatically after approximately four seconds.
 - **Content angle:** Toasts should communicate briefly without requiring users to clean up the interface themselves; timer cleanup matters when notifications change quickly.
+
+
+## 2026-12-19 — Product direction: conversational, multimodal transaction capture
+
+- **Trigger:** Product discussion identified a weakness in SMS-based transaction extraction: bank alerts may identify an amount or merchant, but descriptions and categories are often incomplete or subjective. Merchant inference alone cannot reliably explain the user's actual spending.
+- **Decision under consideration:** Make natural-language transaction capture a core experience from the beginning. Users should be able to type or dictate phrases such as “fuel 30000 today”, with an LLM interpreting intent, amount, currency, description, category, and date despite typos or different phrasings.
+- **Input modes:** Text entry and speech-to-text dictation are the practical first step. Native keyboard dictation can provide speech transcription without requiring a custom speech-recognition system. A later voice-chat mode could support spoken follow-ups, corrections, and multiple transactions in one conversation.
+- **SMS status:** Reconsider SMS as a primary MVP feature. It may be archived, deferred, or retained as a secondary import path; no final removal decision or code change has been made.
+- **Architecture recommendation:** Do not let the LLM generate or execute arbitrary SQL. Have it return a schema-validated transaction draft (structured JSON), then let trusted application code validate it, resolve ambiguity, request confirmation where appropriate, and write through the existing authenticated Supabase transaction pipeline and RLS policies.
+- **Important edge cases:** Support multiple transactions in one utterance; distinguish corrections from new transactions; ask concise follow-up questions when amount, transaction type, or date is ambiguous; never silently invent missing financial facts. Keep deterministic totals and database writes outside the model.
+- **Implementation status:** Product direction discussed only. No code or schema changes made in this entry. Needs a revised MVP scope and interaction design before implementation.
+- **Content angle:** Moving from rigid transaction forms and unreliable bank-alert descriptions to intent-based financial data capture; why AI should interpret natural language while deterministic application code remains responsible for validation and persistence.
