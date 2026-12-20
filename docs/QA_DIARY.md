@@ -135,3 +135,13 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Commit:** `3c9219b` — Make transaction dialog scroll on small screens.
 - **Verification:** Source change committed. CI and production deployment checks pending; must verify on a short mobile viewport and confirm the bottom save/confirm action is reachable.
 - **Content angle:** A form can be logically complete but unusable when its modal has no overflow strategy; mobile QA needs to test reachability of the final action, not just whether the modal opens.
+
+
+## 2026-12-20 — Date values centred in transaction forms
+
+- **User request:** Centre the date field in the transaction capture UI.
+- **Fix:** Centred the displayed value in native date inputs for both the Manual transaction form and Budgie draft review, including WebKit date-edit rendering. The date field remains in its existing form-grid position; only its displayed date text is centred.
+- **File:** `src/app/globals.css`.
+- **Commit:** `9fb27cc` — Centre date values in transaction forms.
+- **Verification:** CSS committed; visual verification in the deployed app and across iOS/browser date-control implementations is pending.
+- **Content angle:** Small form-alignment details matter in transaction entry, especially when native controls render differently across browsers.
