@@ -145,3 +145,14 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Commit:** `9fb27cc` — Centre date values in transaction forms.
 - **Verification:** CSS committed; visual verification in the deployed app and across iOS/browser date-control implementations is pending.
 - **Content angle:** Small form-alignment details matter in transaction entry, especially when native controls render differently across browsers.
+
+
+## 2026-12-20 — iOS date control overflow and focus zoom
+
+- **User report:** On iPhone Safari, the date input in Budgie's review card extended beyond the card boundary. Focusing form controls caused the page/interface to zoom in and feel unstable.
+- **Observed evidence:** The supplied screenshot shows the native date value/control extending past the card's right edge. Existing dialog and draft input styles used 13px text, below iOS Safari's 16px focus-zoom threshold.
+- **Fix:** Constrained date controls and their grid/card parents with min/max widths and border-box sizing; applied WebKit date-value alignment rules while retaining the native date input. Raised transaction-dialog and draft form control text to 16px on mobile to prevent Safari's automatic focus zoom.
+- **File:** `src/app/globals.css`.
+- **Commit:** `2f927c5` — Stabilise transaction form controls on iOS.
+- **Verification:** CSS committed. Actual iPhone Safari visual/touch verification and CI/Vercel deployment status are pending.
+- **Content angle:** Native mobile form controls have browser-specific intrinsic sizing and focus behaviour; responsive QA must test real input interaction, not just static layout.
