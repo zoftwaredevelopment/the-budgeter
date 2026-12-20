@@ -79,3 +79,15 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Commits:** Product spec `e7149fb`; architecture `c9a92aa`.
 - **Verification:** Both documentation updates committed successfully. Runtime behaviour not applicable; implementation has not started.
 - **Content angle:** Designing an AI-first interface without giving AI authority over financial records—separating interpretation, validation, user consent, and persistence.
+
+
+## 2026-12-20 — First server-side Groq integration
+
+- **Scope:** Added the first authenticated transaction-interpretation endpoint at `src/app/api/transactions/interpret/route.ts`.
+- **Security:** The endpoint verifies the Supabase user with the server-side session before calling Groq. The Groq key is read only from `process.env.GROQ_API_KEY`; it is never sent to the browser. The endpoint does not write to the database and does not accept a user ID from the client.
+- **Interpretation contract:** Requests are limited to 2,000 characters. Groq is asked for strict JSON Schema output containing intent, up to ten transaction drafts, and an optional clarification question. Amounts are decimal strings; the server validates amount format, NGN currency, transaction type, description/category lengths, and calendar dates before returning anything.
+- **Failure handling:** Authentication, malformed input, missing configuration, provider rate limits, invalid provider output, and unexpected failures receive bounded user-facing errors. Provider response bodies and raw user messages are not logged or returned.
+- **Provider choice:** Uses Groq's OpenAI-compatible HTTP endpoint directly, so no additional SDK dependency or package-lock change is required. Model: `openai/gpt-oss-20b`.
+- **Persistence boundary:** This endpoint only proposes drafts. It does not save transactions; a later confirmation step must use the existing authenticated Supabase write path.
+- **Verification:** GitHub source changes are being committed. Runtime request, lint, build, and live Groq verification remain pending.
+- **Content angle:** How to add AI to a finance app without giving the model database access: authenticate first, request structured output, validate it in trusted code, and keep persistence behind explicit user confirmation.
