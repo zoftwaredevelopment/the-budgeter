@@ -19,3 +19,27 @@
 .capture-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:11px;background:#f0ece8}.capture-mode button{display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:8px;padding:10px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}.capture-mode button.chosen{background:#fff;color:var(--ink);box-shadow:0 1px 4px #211c2512}.capture-help{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.budgie-input{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:13px;outline-color:#dba184;font:inherit;font-size:13px}.delete-tx{display:grid;place-items:center;flex:none;width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#9a8e98}.delete-tx:hover{background:#fbede8;color:#a34c3c}.tx-row{min-width:0}.tx-row .delete-tx{margin-left:2px}
 
 .capture-fields,.budgie-fields{display:grid;gap:16px}
+
+
+/* Keep long transaction dialogs fully reachable on short/mobile viewports */
+.backdrop{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.dialog{
+  box-sizing:border-box;
+  max-height:calc(100dvh - max(16px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  margin-block:auto;
+}
+@media(max-width:760px){
+  .backdrop{padding-left:12px;padding-right:12px}
+  .dialog{width:100%;max-width:510px}
+}
