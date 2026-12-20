@@ -53,7 +53,6 @@ export default function SpreadsheetImport({
   onClose: () => void;
   onImported: (result: { imported: number; duplicates_skipped: number }) => void;
 }) {
-  const [file, setFile] = useState<File | null>(null);
   const [parsed, setParsed] = useState<ParsedFile | null>(null);
   const [tableIndex, setTableIndex] = useState(0);
   const [mapping, setMapping] = useState<Record<Field, number>>({ date: -1, description: -1, amount: -1, type: -1, category: -1 });
@@ -92,7 +91,6 @@ export default function SpreadsheetImport({
   const setField = (field: Field, value: number) => setMapping(current => ({ ...current, [field]: value }));
 
   async function parseFile(selected: File) {
-    setFile(selected);
     setParsed(null);
     setError("");
     setBusy(true);
@@ -185,7 +183,7 @@ export default function SpreadsheetImport({
         )}
         {parsed && table && (
           <>
-            <div className="import-file"><FileSpreadsheet size={18}/><span>{parsed.filename}</span><button type="button" onClick={() => { setParsed(null); setFile(null); setError(""); }}>Choose another</button></div>
+            <div className="import-file"><FileSpreadsheet size={18}/><span>{parsed.filename}</span><button type="button" onClick={() => { setParsed(null); setError(""); }}>Choose another</button></div>
             {parsed.tables.length > 1 && <label className="import-label">Choose a sheet or table<select value={tableIndex} onChange={event => changeTable(Number(event.target.value))}>{parsed.tables.map((item, index) => <option value={index} key={item.name}>{item.name}</option>)}</select></label>}
             <div className="import-map">
               <b>Match your columns</b>
