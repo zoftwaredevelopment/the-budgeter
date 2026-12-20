@@ -13,10 +13,10 @@ type TransactionRow = {
 };
 
 function majorUnits(minor: bigint): string {
-  const sign = minor < 0n ? "-" : "";
-  const absolute = minor < 0n ? -minor : minor;
-  const whole = absolute / 100n;
-  const fraction = (absolute % 100n).toString().padStart(2, "0");
+  const sign = minor < BigInt(0) ? "-" : "";
+  const absolute = minor < BigInt(0) ? -minor : minor;
+  const whole = absolute / BigInt(100);
+  const fraction = (absolute % BigInt(100)).toString().padStart(2, "0");
   return sign + whole.toString() + "." + fraction;
 }
 
@@ -54,23 +54,23 @@ export async function POST(request: Request) {
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    let income = 0n;
-    let expenses = 0n;
+    let income = BigInt(0);
+    let expenses = BigInt(0);
     const categories = new Map<string, bigint>();
     const months = new Map<string, { income: bigint; expenses: bigint; categories: Map<string, bigint> }>();
     for (const row of rows) {
       const amount = BigInt(String(row.amount_minor));
       const category = row.category?.trim() || "Uncategorised";
       const month = row.occurred_on.slice(0, 7);
-      const monthly = months.get(month) ?? { income: 0n, expenses: 0n, categories: new Map<string, bigint>() };
+      const monthly = months.get(month) ?? { income: BigInt(0), expenses: BigInt(0), categories: new Map<string, bigint>() };
       if (row.transaction_type === "income") {
         income += amount;
         monthly.income += amount;
       } else {
         expenses += amount;
-        categories.set(category, (categories.get(category) ?? 0n) + amount);
+        categories.set(category, (categories.get(category) ?? BigInt(0)) + amount);
         monthly.expenses += amount;
-        monthly.categories.set(category, (monthly.categories.get(category) ?? 0n) + amount);
+        monthly.categories.set(category, (monthly.categories.get(category) ?? BigInt(0)) + amount);
       }
       months.set(month, monthly);
     }
