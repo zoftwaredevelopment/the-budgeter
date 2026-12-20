@@ -55,3 +55,70 @@
 .draft-card input[type="date"]::-webkit-datetime-edit{
   text-align:center;
 }
+
+
+/* Stabilise native controls in the transaction dialog on iOS Safari. */
+.dialog,
+.dialog form,
+.dialog section,
+.draft-review,
+.draft-card,
+.draft-card label,
+.dialog label,
+.form-row{
+  min-width:0;
+  max-width:100%;
+}
+
+.dialog input,
+.dialog select,
+.dialog textarea,
+.draft-card input,
+.draft-card select{
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+
+.dialog input[type="date"],
+.draft-card input[type="date"]{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  -webkit-appearance:none;
+  appearance:none;
+  text-align:center;
+  text-align-last:center;
+  font-size:16px;
+  line-height:1.25;
+}
+
+.dialog input[type="date"]::-webkit-date-and-time-value,
+.draft-card input[type="date"]::-webkit-date-and-time-value{
+  min-width:0;
+  margin:0 auto;
+  text-align:center;
+}
+
+.dialog input[type="date"]::-webkit-calendar-picker-indicator,
+.draft-card input[type="date"]::-webkit-calendar-picker-indicator{
+  margin:0;
+}
+
+@media(max-width:760px){
+  /* iOS Safari zooms focused controls smaller than 16px. */
+  .dialog input,
+  .dialog select,
+  .dialog textarea,
+  .draft-card input,
+  .draft-card select,
+  .budgie-input{
+    font-size:16px;
+  }
+
+  .draft-card{
+    overflow:hidden;
+  }
+}
