@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import itertools
 import os
 import tempfile
 import urllib.error
@@ -57,14 +58,14 @@ def cell_value(value):
 
 def clean_table(name, rows):
     cleaned = []
-    for row in rows[: MAX_ROWS + 1]:
+    for row in itertools.islice(rows, MAX_ROWS + 2):
         values = [cell_value(value) for value in list(row)[:MAX_COLUMNS]]
         if any(value not in (None, "") for value in values):
             cleaned.append(values)
     return {
         "name": name,
         "rows": cleaned,
-        "truncated": len(cleaned) > MAX_ROWS,
+        "truncated": len(cleaned) > MAX_ROWS + 1,
     }
 
 
