@@ -13,9 +13,11 @@ type TransactionRow = {
 };
 
 function majorUnits(minor: bigint): string {
-  const whole = minor / 100n;
-  const fraction = (minor % 100n).toString().padStart(2, "0");
-  return whole.toString() + "." + fraction;
+  const sign = minor < 0n ? "-" : "";
+  const absolute = minor < 0n ? -minor : minor;
+  const whole = absolute / 100n;
+  const fraction = (absolute % 100n).toString().padStart(2, "0");
+  return sign + whole.toString() + "." + fraction;
 }
 
 export async function POST(request: Request) {
@@ -75,7 +77,7 @@ export async function POST(request: Request) {
 
     const categorySummary = [...categories.entries()]
       .map(([category, amount]) => ({ category, expenses_ngn: majorUnits(amount) }))
-      .sort((a, b) => Number(b.expenses_ngn) - Number(a.expenses_ngn));
+      .sort((a, b) => (BigInt(b.expenses_ngn.replace(".", "")) > BigInt(a.expenses_ngn.replace(".", "")) ? 1 : BigInt(b.expenses_ngn.replace(".", "")) < BigInt(a.expenses_ngn.replace(".", "")) ? -1 : 0));
     const monthlySummary = [...months.entries()]
       .sort(([a], [b]) => b.localeCompare(a))
       .slice(0, 24)
