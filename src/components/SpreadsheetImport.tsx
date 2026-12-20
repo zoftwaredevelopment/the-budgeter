@@ -42,7 +42,7 @@ const dateValue = (value: unknown): string | null => {
   }
   return null;
 };
-const amountValue = (value: unknown) => String(value ?? "").trim().replace(/[₦$£€ ,\u00a0]/g, "");
+const amountValue = (value: unknown) => { const raw = String(value ?? "").trim(); if (/[£$€]|\\b(USD|GBP|EUR)\\b/i.test(raw)) return ""; return raw.replace(/₦|NGN|[,\\s\\u00a0]/gi, ""); };
 
 export default function SpreadsheetImport({
   supabase,
