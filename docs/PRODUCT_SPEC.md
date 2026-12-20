@@ -45,7 +45,8 @@ Help a person understand where their money goes, what is changing, and what they
 
 ### 4. Flexible ingestion
 
-- Conversational text, dictation, manual form entry, and future external sources feed one transaction pipeline.
+- Conversational text, dictation, manual form entry, spreadsheet imports (.csv, .xlsx, and Apple Numbers .numbers), and future external sources feed one transaction pipeline.
+- Spreadsheet imports support multiple sheets/tables, column mapping, a pre-import preview, historical dates, row validation, and repeat-file idempotency. Invalid rows are excluded rather than guessed. The initial import limit is 2,500 rows per selected table and 4 MB per file; larger histories must be split into multiple imports.
 - SMS import is deferred from the first usable release. It may return as an optional import channel if user research demonstrates value; it is not the foundation of transaction capture.
 - Email and future bank integrations remain possible adapters, not separate transaction systems.
 - Imported records are validated, deduplicated where possible, and reviewed when uncertain.
