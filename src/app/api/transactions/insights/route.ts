@@ -77,7 +77,8 @@ export async function POST(request: Request) {
 
     const categorySummary = [...categories.entries()]
       .map(([category, amount]) => ({ category, expenses_ngn: majorUnits(amount) }))
-      .sort((a, b) => (BigInt(b.expenses_ngn.replace(".", "")) > BigInt(a.expenses_ngn.replace(".", "")) ? 1 : BigInt(b.expenses_ngn.replace(".", "")) < BigInt(a.expenses_ngn.replace(".", "")) ? -1 : 0));
+      .sort((a, b) => (BigInt(b.expenses_ngn.replace(".", "")) > BigInt(a.expenses_ngn.replace(".", "")) ? 1 : BigInt(b.expenses_ngn.replace(".", "")) < BigInt(a.expenses_ngn.replace(".", "")) ? -1 : 0))
+      .slice(0, 20);
     const monthlySummary = [...months.entries()]
       .sort(([a], [b]) => b.localeCompare(a))
       .slice(0, 24)
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
       all_loaded_records_net_ngn: majorUnits(income - expenses),
       expense_categories: categorySummary,
       monthly_totals: monthlySummary,
-      recent_transactions: rows.slice(0, 250).map(row => ({
+      recent_transactions: rows.slice(0, 100).map(row => ({
         date: row.occurred_on,
         type: row.transaction_type,
         amount_ngn: majorUnits(BigInt(String(row.amount_minor))),
