@@ -1,0 +1,2 @@
+numbers-parser==4.23.1
+openpyxl==3.1.5
