@@ -26,7 +26,7 @@ const responseSchema = {
           amount_major: { type: ["string", "null"] },
           currency: { type: ["string", "null"] },
           description: { type: ["string", "null"] },
-          category: { type: ["string", "null"] },
+          category: { type: ["string", "null"], enum: ["Housing", "Food & drink", "Transport", "Shopping", "Bills & utilities", "Health", "Salary", "Other", null] },
           occurred_on: { type: ["string", "null"] },
         },
         required: [
@@ -75,6 +75,7 @@ function validateInterpretation(value: unknown): Interpretation | null {
     !(result.clarification_question === null || typeof result.clarification_question === "string")
   ) return null;
 
+  const allowedCategories = new Set(["Housing","Food & drink","Transport","Shopping","Bills & utilities","Health","Salary","Other"]);
   const transactions: Draft[] = [];
   for (const item of result.transactions) {
     if (!item || typeof item !== "object") return null;
@@ -91,7 +92,7 @@ function validateInterpretation(value: unknown): Interpretation | null {
       !(amount === null || (typeof amount === "string" && /^\d{1,12}(\.\d{1,2})?$/.test(amount))) ||
       !(currency === null || currency === "NGN") ||
       !(description === null || (typeof description === "string" && description.length <= 160)) ||
-      !(category === null || (typeof category === "string" && category.length <= 60)) ||
+      !(category === null || (typeof category === "string" && allowedCategories.has(category))) ||
       !(occurredOn === null || (typeof occurredOn === "string" && isValidDate(occurredOn)))
     ) return null;
 
@@ -170,7 +171,7 @@ export async function POST(request: Request) {
               "The user's default currency is NGN. Return NGN when the user gives an amount without naming a currency.",
               "Never invent an amount, transaction type, merchant, purpose, or date. Leave unknown fields null.",
               "Use expense for money spent and income for money received only when the wording supports that interpretation.",
-              "Use a short neutral description based on the user's words. Category is an optional suggestion; use null if uncertain.",
+              "Keep description as a short, faithful label for what happened; do not turn the description into a category. Classify each transaction into exactly one of these existing categories when supported: Housing, Food & drink, Transport, Shopping, Bills & utilities, Health, Salary, Other. Infer semantically from the description and surrounding wording: fuel/petrol/taxi/bus fares -> Transport; groceries/restaurant/food -> Food & drink; rent -> Housing; electricity/water/internet/airtime bills -> Bills & utilities; medicine/clinic -> Health; clothes/electronics/household purchases -> Shopping; salary/wages -> Salary. These are examples, not exhaustive keyword rules. Never copy the description into category. Use Other only when the transaction is clear but none of the categories fit; use null when the meaning is too unclear to classify safely.",
               "Amounts must be exact decimal strings in major currency units, with no commas or currency symbols.",
               "Split clearly distinct transactions into separate entries. A correction to a transaction is not a new transaction unless the user clearly describes another transaction.",
               "If essential details are missing or the message is ambiguous, set intent to clarify and ask one concise question.",
