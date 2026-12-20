@@ -168,7 +168,7 @@ export default function SpreadsheetImport({
           <div><small>HISTORICAL DATA</small><h2 id="import-title">Import spreadsheet</h2></div>
           <button type="button" onClick={onClose} aria-label="Close import"><X size={19}/></button>
         </header>
-        <p className="import-copy">Bring your existing transaction history into The Budgeter. Your file is parsed for this import and is not stored.</p>
+        <p className="import-copy">Bring your existing transaction history into The Budgeter. Your file is parsed for this import and is not stored. This first version imports amounts as NGN; rows marked in another currency are skipped rather than converted.</p>
         {!parsed && (
           <label className="spreadsheet-drop">
             {busy ? <LoaderCircle className="spin" size={25}/> : <FileSpreadsheet size={25}/>}
