@@ -29,7 +29,9 @@ Next.js server routes / server actions
   ├── Financial calculation/query service
   ├── AI orchestration and provider adapter
   │     └── Structured transaction interpretation
-  └── Ingestion adapters (future)
+  └── Ingestion adapters
+        ├── Spreadsheet parser (CSV / XLSX / Numbers)
+        └── Future external source adapters
         │
         ├── Supabase PostgreSQL + RLS
         ├── AI provider (server-side only)
@@ -83,6 +85,15 @@ The AI draft contract is not the database row. It is an untrusted proposal conta
 - Category is optional and editable. It is a classification suggestion, not a required fact.
 - Preserve enough short-lived conversation context to understand corrections to the active draft. Do not treat a correction as a new transaction.
 - Bound context length and avoid sending unrelated transaction history to the extraction model.
+
+## Spreadsheet import pipeline
+
+1. The signed-in client uploads a CSV, XLSX, or Apple Numbers file to an authenticated parser endpoint. The parser verifies the Supabase access token against Supabase Auth before reading the file.
+2. CSV is parsed with Python's standard library, XLSX with openpyxl, and Numbers with numbers-parser. Numbers documents can contain multiple sheets and tables; the parser returns each table separately so the user can select the relevant one.
+3. The client maps date, description, amount, and optional type/category columns, validates rows, and shows a preview before the user confirms.
+4. The authenticated Next.js import route validates every proposed row, converts exact decimal amounts to integer minor units, derives user_id from the server session, and inserts in batches under RLS.
+5. Each row receives an idempotency key derived from the user, file SHA-256, selected table, and source row index. Re-importing the same file/table skips rows already imported.
+6. The original upload is not stored. The parser currently accepts files up to 4 MB and tables up to 2,500 data rows per import. Larger tables must be split. The first version uses mapped source categories only when they match the app taxonomy; unknown/unmapped categories become Other.
 
 ## Shared transaction pipeline
 
