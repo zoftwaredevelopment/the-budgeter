@@ -168,3 +168,18 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Commits:** API `bc51459`; product spec commit recorded separately.
 - **Verification:** Source and documentation committed. CI, deployed Groq requests, and a human-written category QA set remain pending.
 - **Content angle:** Separating extraction from classification in an AI finance workflow, and using a constrained taxonomy to turn free-form language into consistent, analysable records.
+
+
+## 2026-12-20 — Historical spreadsheet import foundation
+
+- **User request:** Allow a user to import an entire transaction spreadsheet retroactively, including Apple Numbers files.
+- **Supported formats:** CSV, Excel XLSX, and Apple Numbers. The Numbers format requires a dedicated Python parser; it is not an XLSX file and cannot safely be read by a generic browser spreadsheet parser.
+- **Parser:** Added authenticated Vercel Python function `api/parse_spreadsheet.py`. It verifies the Supabase access token with Supabase Auth, parses CSV with the standard library, XLSX with openpyxl, and Numbers with numbers-parser. It returns each sheet/table separately and caps parsing at 2,500 data rows per selected table and 4 MB per upload. The uploaded source file is not persisted.
+- **Review UI:** Added `src/components/SpreadsheetImport.tsx` and an Import history action on the Transactions page. The user can choose a sheet/table, map date/description/amount and optional type/category columns, inspect a six-row preview, and confirm the import.
+- **Persistence:** Added authenticated `src/app/api/transactions/import/route.ts`. It validates all rows, converts decimal major units to integer minor units, derives user identity from the verified session, inserts in batches of 100 through the RLS-protected client, and uses a stable per-file/table/row idempotency key to skip repeat imports.
+- **Database:** Added `spreadsheet` to the transaction source constraint. The migration was applied to the connected Supabase project and verified by querying the live constraint definition.
+- **Files:** `api/parse_spreadsheet.py`, `requirements.txt`, `src/components/SpreadsheetImport.tsx`, `src/app/api/transactions/import/route.ts`, `src/app/page.tsx`, `src/app/globals.css`, `supabase/migrations/20261220150000_add_spreadsheet_source.sql`, `docs/PRODUCT_SPEC.md`, `docs/ARCHITECTURE.md`.
+- **Commits:** Parser `8998c8f`; Python dependencies `76a7de9`; parser fingerprint `c0102bd`; import API `783de3e`; DB migration file `e2a5015`; UI component `158e061`; page integration `e2704e7`; styles `4314894`; parser row-limit fix `d806fac`; Python dependency pin `a4697a9`.
+- **Verification:** Supabase source constraint applied and live definition confirmed. Application CI/build, Vercel Python runtime packaging, actual CSV/XLSX/Numbers parsing, import preview, repeat-import idempotency, and iPhone UI remain unverified. Do not advertise the feature as production-ready until those checks pass.
+- **Known first-version limitations:** 4 MB file cap; 2,500 data rows per table; amount/date/description and optional type/category mapping only; positive amounts default to expense if no type column is mapped; categories are preserved only when they match the current taxonomy, otherwise Other. No AI enrichment or per-row editing in this first implementation.
+- **Content angle:** Supporting a proprietary Apple spreadsheet format alongside open formats by choosing a specialised parser, then keeping AI/file interpretation separate from authenticated, idempotent database writes.
