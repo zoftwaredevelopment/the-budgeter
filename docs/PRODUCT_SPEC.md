@@ -37,7 +37,7 @@ Help a person understand where their money goes, what is changing, and what they
 
 - Explain spending patterns and changes over time.
 - Surface recurring costs and unusual transactions.
-- Answer natural-language questions using the user's own records.
+- Answer natural-language questions using the user's own records through the Budgie assistant. Budgie receives user-scoped transaction data and deterministic application-computed summaries; it cannot execute SQL or write transactions.
 - Help users evaluate affordability and realistic savings scenarios.
 - Clearly separate calculated facts, inferences, and suggestions.
 - Never invent missing transaction data or imply that incomplete records represent a complete financial picture.
@@ -53,7 +53,7 @@ Help a person understand where their money goes, what is changing, and what they
 ## MVP scope
 
 1. Registration, sign-in, and sign-out.
-2. Conversational natural-language transaction capture returning structured drafts.
+2. Conversational natural-language transaction capture returning structured drafts through the Budgie option in the Add transaction flow.
 3. Device keyboard dictation as a speech-to-text input method.
 4. Review, edit, confirm, and save flow for transaction drafts.
 5. Multiple transactions from one input, with separate drafts.
@@ -61,9 +61,10 @@ Help a person understand where their money goes, what is changing, and what they
 7. Manual transaction form as a reliable fallback.
 8. Transaction list with edit/delete, search, and filters.
 9. Dashboard with income, expenses, net movement, category summaries, and recent activity.
-10. Basic AI assistant answering questions grounded in real transaction data.
-11. Offline-capable manual capture and automatic sync.
-12. Duplicate prevention and visible sync recovery.
+10. Ask Budgie for read-only analysis of existing transactions, with deterministic totals and clear dataset-coverage limits.
+11. One-click-accessible transaction deletion with confirmation and authenticated row-level security.
+12. Offline-capable manual capture and automatic sync.
+13. Duplicate prevention and visible sync recovery.
 
 ## Later phases
 
