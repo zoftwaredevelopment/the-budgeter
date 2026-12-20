@@ -156,3 +156,15 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Commit:** `2f927c5` — Stabilise transaction form controls on iOS.
 - **Verification:** CSS committed. Actual iPhone Safari visual/touch verification and CI/Vercel deployment status are pending.
 - **Content angle:** Native mobile form controls have browser-specific intrinsic sizing and focus behaviour; responsive QA must test real input interaction, not just static layout.
+
+
+## 2026-12-20 — Budgie semantic transaction categorisation
+
+- **User feedback:** Budgie was copying the transaction description into the category instead of classifying the transaction (for example, using “Fuel” as both description and category).
+- **Decision:** Keep description and category as distinct concepts. Description records what happened; category classifies the spending/income.
+- **Fix:** Updated the interpretation prompt with the app's existing category set and semantic examples (fuel/petrol/taxi -> Transport; groceries/restaurant -> Food & drink; rent -> Housing; electricity/internet/airtime -> Bills & utilities; medicine/clinic -> Health; salary/wages -> Salary). Explicitly instruct the model never to copy description into category. It should return null when meaning is too unclear, and use Other only when the transaction is clear but no specific category fits.
+- **Validation:** Constrained the structured-output schema and server validation to the supported category values so the model cannot introduce arbitrary category labels.
+- **Files:** `src/app/api/transactions/interpret/route.ts`, `docs/PRODUCT_SPEC.md`.
+- **Commits:** API `bc51459`; product spec commit recorded separately.
+- **Verification:** Source and documentation committed. CI, deployed Groq requests, and a human-written category QA set remain pending.
+- **Content angle:** Separating extraction from classification in an AI finance workflow, and using a constrained taxonomy to turn free-form language into consistent, analysable records.
