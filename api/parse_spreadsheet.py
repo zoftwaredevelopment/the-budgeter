@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import io
 import json
 import os
@@ -149,7 +150,7 @@ class handler(BaseHTTPRequestHandler):
             if not tables:
                 json_response(self, 422, {"error": "No tables with data were found in this file."})
                 return
-            json_response(self, 200, {"filename": filename, "tables": tables})
+            json_response(self, 200, {"filename": filename, "file_hash": hashlib.sha256(data).hexdigest(), "tables": tables})
         except Exception:
             json_response(self, 422, {"error": "We couldn't read this spreadsheet. Check that it opens correctly in its original app and try again."})
 
