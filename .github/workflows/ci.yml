@@ -16,6 +16,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install spreadsheet parser dependencies
+        run: pip install -r requirements.txt
+      - name: Check Python parser syntax and imports
+        run: python -c "import ast; ast.parse(open('api/parse_spreadsheet.py', encoding='utf-8').read()); import numbers_parser, openpyxl"
       - name: Install dependencies
         run: npm install
       - name: Run lint
