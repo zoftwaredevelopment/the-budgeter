@@ -112,5 +112,15 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **UX decision:** Rename the assistant to **Budgie**. Move transaction creation into the Transactions page Add transaction dialog, with a two-option Manual / Budgie pill selector. Remember the last-used method in browser local storage so the dialog opens on the user’s preferred capture path. Keep Ask Budgie focused on analysis of existing records.
 - **Insights implementation:** Add an authenticated, read-only endpoint. It retrieves records through the signed-in Supabase session/RLS, calculates totals and category/month summaries using integer minor units in application code, and sends those verified summaries plus a bounded recent-transaction sample to Groq for explanation. The model cannot execute SQL or write records. The endpoint limits its dataset to the latest 1,000 rows and the answer must not imply broader coverage.
 - **Delete interaction:** Add a delete icon to each transaction row, with a confirmation prompt before the authenticated Supabase delete. Update the local list only after the database confirms deletion.
-- **Verification:** Source changes committed; CI and deployed end-to-end verification pending.
+- **Verification:** The latest GitHub Actions quality run (run 62) passed both lint and production build. Vercel production deployment for commit `dd9b825` reached `READY`. Authenticated browser-level checks of Budgie responses, persistence, deletion, and account isolation remain pending.
 - **Content angle:** Separating AI-assisted data entry from AI-powered analysis, while keeping deterministic financial calculations and user-scoped database access outside the language model.
+
+
+## 2026-12-20 — UI build corrections and deployment verification
+
+- **Build issue:** The first compactly authored capture-modal conditional had mismatched JSX fragment/conditional closures. GitHub lint and Vercel builds caught the parse error before the feature was considered ready.
+- **Fix:** Rebuilt the modal using explicit, separately gated Manual and Budgie sections, making the conditional structure easier to read and maintain. Added layout spacing for both sections.
+- **TypeScript compatibility:** The insights endpoint uses `BigInt()` constructors rather than BigInt literal syntax to remain compatible with the project TypeScript target (`ES2017`) while retaining exact integer arithmetic.
+- **Prompt sizing:** Reduced the recent-transaction sample sent to Groq and bounded category summaries to keep the inference request more manageable under the free-tier token budget.
+- **Verification:** GitHub Actions run 62 passed lint and build. Vercel production deployment for commit `dd9b8256` is `READY`. Live signed-in user testing remains the next step.
+- **Content angle:** Catching problems at both lint and deployment-build stages, and designing a safe AI analytics endpoint around exact money arithmetic, bounded context, and authenticated data access.
