@@ -124,3 +124,14 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Prompt sizing:** Reduced the recent-transaction sample sent to Groq and bounded category summaries to keep the inference request more manageable under the free-tier token budget.
 - **Verification:** GitHub Actions run 62 passed lint and build. Vercel production deployment for commit `dd9b8256` is `READY`. Live signed-in user testing remains the next step.
 - **Content angle:** Catching problems at both lint and deployment-build stages, and designing a safe AI analytics endpoint around exact money arithmetic, bounded context, and authenticated data access.
+
+
+## 2026-12-20 — Transaction dialog content clipped on small screens
+
+- **User report:** When reviewing/confirming a transaction, the lower portion of the populated form was cut off and the dialog could not be scrolled to reach the remaining fields/actions.
+- **Root cause:** The fixed full-screen backdrop used a centered grid layout, while the dialog had no maximum viewport height or internal overflow handling. On shorter viewports, content could exceed the visible area without a reliable scroll container.
+- **Fix:** Changed the backdrop to a vertically scrollable flex container, constrained the dialog to the available dynamic viewport height, enabled momentum/contained scrolling, and accounted for top/bottom safe-area insets on mobile. Kept the dialog centred when its content fits and top-reachable when it does not.
+- **Files:** `src/app/globals.css`.
+- **Commit:** `3c9219b` — Make transaction dialog scroll on small screens.
+- **Verification:** Source change committed. CI and production deployment checks pending; must verify on a short mobile viewport and confirm the bottom save/confirm action is reachable.
+- **Content angle:** A form can be logically complete but unusable when its modal has no overflow strategy; mobile QA needs to test reachability of the final action, not just whether the modal opens.
