@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       }
 
       const dedupeKey = createHash("sha256")
-        .update(user.id + "|" + fileHash + "|" + tableName + "|" + draft.row_index)
+        .update([user.id, fileHash, tableName, draft.row_index, draft.transaction_type, amountMinor, draft.description.trim(), draft.occurred_on, draft.category?.trim() || "Other"].join("|"))
         .digest("hex");
       rows.push({
         user_id: user.id,
