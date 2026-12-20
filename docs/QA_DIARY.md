@@ -91,3 +91,16 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Persistence boundary:** This endpoint only proposes drafts. It does not save transactions; a later confirmation step must use the existing authenticated Supabase write path.
 - **Verification:** GitHub source changes are being committed. Runtime request, lint, build, and live Groq verification remain pending.
 - **Content angle:** How to add AI to a finance app without giving the model database access: authenticate first, request structured output, validate it in trusted code, and keep persistence behind explicit user confirmation.
+
+## 2026-12-20 — Groq capture UI and authenticated batch persistence
+
+- **User requirement:** Connect Groq to the actual Budgeter experience, allow confirmed drafts to be saved, and support historical transactions rather than only today's spending.
+- **Interpretation UI:** Replaced the mock Ask Budgeter transaction-capture preview with natural-language capture. Users can describe one or multiple transactions in one message. The UI shows editable fields for type, amount, description, category, and date; it does not save model output automatically.
+- **Confirmation endpoint:** Added `src/app/api/transactions/confirm/route.ts`. It verifies the Supabase session, accepts 1–10 reviewed drafts, validates required fields and dates, converts decimal strings to integer minor units without floating-point arithmetic, derives `user_id` from the authenticated session, and inserts through the user's RLS-protected Supabase client.
+- **Historical records:** The review form preserves the date returned by interpretation and allows users to edit it before saving. Past dates are accepted, so users can enter historical records in natural language. Multi-entry messages are supported up to ten drafts per request. This is not yet a spreadsheet/CSV importer.
+- **UX:** Added editable draft cards, clarification/error states, save/discard actions, and responsive styling. Existing manual transaction entry remains available as a fallback.
+- **Security boundary:** Groq only interprets. The confirmation route independently validates all submitted values and never trusts a client-supplied user ID. No model response is written directly to the database.
+- **Commits:** Confirmation API `b7643a0`; conversational UI `924b00a`; obsolete mock state cleanup `9de8bc9`; draft review styling `62d3baf`.
+- **Verification:** Source changes committed. CI and Vercel deployment/runtime checks are pending. Live Groq parsing, authenticated save, RLS isolation, date edge cases, and mobile review flow have not yet been verified.
+- **Next QA plan:** Build a human-written test corpus with natural phrasing, misspellings, shorthand, ambiguous dates, incomplete amounts, multiple transactions, corrections, and non-transaction messages. Verify both correct extraction and safe clarification; never count a plausible-looking guess as a pass.
+- **Content angle:** Designing a safe AI-assisted financial data pipeline: language model proposes, the user approves, trusted server code validates, and row-level security scopes the write.
