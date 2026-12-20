@@ -183,3 +183,11 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Verification:** Supabase source constraint applied and live definition confirmed. Application CI/build, Vercel Python runtime packaging, actual CSV/XLSX/Numbers parsing, import preview, repeat-import idempotency, and iPhone UI remain unverified. Do not advertise the feature as production-ready until those checks pass.
 - **Known first-version limitations:** 4 MB file cap; 2,500 data rows per table; amount/date/description and optional type/category mapping only; positive amounts default to expense if no type column is mapped; categories are preserved only when they match the current taxonomy, otherwise Other. No AI enrichment or per-row editing in this first implementation.
 - **Content angle:** Supporting a proprietary Apple spreadsheet format alongside open formats by choosing a specialised parser, then keeping AI/file interpretation separate from authenticated, idempotent database writes.
+
+
+### Spreadsheet import currency guard
+- **Follow-up safety fix:** The first importer normalised common currency symbols and then persisted every amount as NGN. That could silently misstate foreign-currency rows.
+- **Fix:** Explicitly skip rows marked with USD, GBP, EUR, or $, £, € symbols; only NGN-labelled or symbol-free values are eligible. The UI explains that this first importer is NGN-only.
+- **File:** `src/components/SpreadsheetImport.tsx`.
+- **Commits:** `f7d535d`, `5403792`, `eb99228` (final regex correction).
+- **Verification:** Source updated; CI and deployed behaviour pending.
