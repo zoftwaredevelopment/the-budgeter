@@ -3,15 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-type ConfirmedDraft = {
-  transaction_type: "income" | "expense";
-  amount_major: string;
-  currency: "NGN";
-  description: string;
-  category: string | null;
-  occurred_on: string;
-};
-
 function toMinorUnits(value: string): number | null {
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
