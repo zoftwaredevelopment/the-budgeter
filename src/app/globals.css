@@ -43,3 +43,15 @@
   .backdrop{padding-left:12px;padding-right:12px}
   .dialog{width:100%;max-width:510px}
 }
+
+
+/* Centre the displayed value inside native date controls. */
+.dialog input[type="date"],
+.draft-card input[type="date"]{
+  text-align:center;
+  text-align-last:center;
+}
+.dialog input[type="date"]::-webkit-datetime-edit,
+.draft-card input[type="date"]::-webkit-datetime-edit{
+  text-align:center;
+}
