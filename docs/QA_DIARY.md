@@ -104,3 +104,13 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **Verification:** Source changes committed. CI and Vercel deployment/runtime checks are pending. Live Groq parsing, authenticated save, RLS isolation, date edge cases, and mobile review flow have not yet been verified.
 - **Next QA plan:** Build a human-written test corpus with natural phrasing, misspellings, shorthand, ambiguous dates, incomplete amounts, multiple transactions, corrections, and non-transaction messages. Verify both correct extraction and safe clarification; never count a plausible-looking guess as a pass.
 - **Content angle:** Designing a safe AI-assisted financial data pipeline: language model proposes, the user approves, trusted server code validates, and row-level security scopes the write.
+
+
+## 2026-12-20 — Budgie capture and financial insights UX separation
+
+- **User feedback:** Transaction creation and asking questions about existing records were mixed together under “Ask Budgeter”. This caused transaction prompts to be rejected as non-transaction questions, while the app had no actual data-backed inference capability. Transaction rows also lacked a direct delete action.
+- **UX decision:** Rename the assistant to **Budgie**. Move transaction creation into the Transactions page Add transaction dialog, with a two-option Manual / Budgie pill selector. Remember the last-used method in browser local storage so the dialog opens on the user’s preferred capture path. Keep Ask Budgie focused on analysis of existing records.
+- **Insights implementation:** Add an authenticated, read-only endpoint. It retrieves records through the signed-in Supabase session/RLS, calculates totals and category/month summaries using integer minor units in application code, and sends those verified summaries plus a bounded recent-transaction sample to Groq for explanation. The model cannot execute SQL or write records. The endpoint limits its dataset to the latest 1,000 rows and the answer must not imply broader coverage.
+- **Delete interaction:** Add a delete icon to each transaction row, with a confirmation prompt before the authenticated Supabase delete. Update the local list only after the database confirms deletion.
+- **Verification:** Source changes committed; CI and deployed end-to-end verification pending.
+- **Content angle:** Separating AI-assisted data entry from AI-powered analysis, while keeping deterministic financial calculations and user-scoped database access outside the language model.
