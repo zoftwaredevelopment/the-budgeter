@@ -90,7 +90,7 @@ Help a person understand where their money goes, what is changing, and what they
 - Resolve relative dates such as "today" using the user's configured timezone and the current date supplied by the server.
 - Convert major-unit amounts to integer minor units in trusted application code; never rely on floating-point arithmetic for persisted money.
 - Description should reflect what the user actually said, with spelling normalised only when meaning is clear.
-- Category is a helpful classification, not a fact. It may be suggested by AI, left uncategorised, and corrected by the user.
+- Category is a helpful classification, not a fact. Budgie should infer it semantically from the transaction description and surrounding context using the app's supported categories (Housing, Food & drink, Transport, Shopping, Bills & utilities, Health, Salary, Other); it must not copy the description into the category. It may leave the category blank when meaning is unclear, and users can correct it.
 - A merchant or payee must not be invented from a vague description.
 - If an essential fact is missing or ambiguous, ask a concise clarification.
 - If several transactions are mentioned, create separate drafts and preserve the association between each amount and description.
