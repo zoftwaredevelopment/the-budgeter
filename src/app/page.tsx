@@ -128,10 +128,10 @@ return <div className="app">{mobile&&<button className="mobile-menu-backdrop" ty
         <div><small>TRANSACTION MANAGEMENT</small><h2>{editingTransaction ? "Edit transaction" : "Add a transaction"}</h2></div>
         <button type="button" onClick={() => setModal(false)}><X size={19}/></button>
       </div>
-      <div className="capture-mode" role="group" aria-label="Choose transaction input method">
+      {!editingTransaction && <div className="capture-mode" role="group" aria-label="Choose transaction input method">
         <button type="button" className={captureMode === "manual" ? "chosen" : ""} onClick={() => chooseCaptureMode("manual")}>Manual</button>
         <button type="button" className={captureMode === "budgie" ? "chosen" : ""} onClick={() => chooseCaptureMode("budgie")}><Sparkles size={14}/>Budgie</button>
-      </div>
+      </div>}
       {captureMode === "manual" && (
         <section className="capture-fields">
           <div className="type-switch">
