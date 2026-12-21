@@ -33,6 +33,10 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] The same underlying transaction arriving through multiple channels is not double-counted where it can be identified.
 
 ## Dashboard and calculations
+- [ ] The Transactions date filter applies This month, Last month, and All time correctly.
+- [ ] The Transactions type filter applies Income, Expenses, and All types correctly.
+- [ ] Cash-flow chart buckets are calculated from actual dated transactions, not repeated totals.
+- [ ] Dashboard monthly income, expenses, net cash flow, and category totals include only transactions dated in the current month.
 - [ ] Income totals match underlying records.
 - [ ] Expense totals match underlying records.
 - [ ] Balances are calculated correctly.
