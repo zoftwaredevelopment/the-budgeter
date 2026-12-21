@@ -10,6 +10,22 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] Expired sessions are handled correctly.
 - [ ] API keys and secrets are never exposed in browser code.
 
+## Database security and RLS
+- [ ] Confirm every table in an exposed schema has RLS enabled.
+- [ ] Confirm every policy scopes rows to the authenticated owner; `TO authenticated` alone is not sufficient.
+- [ ] Confirm UPDATE policies have both an owner check in `USING` and an owner check in `WITH CHECK`.
+- [ ] Create two dedicated test accounts (User A and User B) and use only disposable test transactions.
+- [ ] As User A, create a uniquely identifiable test transaction. Confirm User A can read, update, and delete it.
+- [ ] As User B, try to read User A's transaction by its exact ID through the app and a direct Supabase Data API request. No row or financial data should be returned.
+- [ ] As User B, try to update and delete User A's transaction by its exact ID. No row should change.
+- [ ] As User B, try to insert a transaction with User A's `user_id`. The insert must be rejected.
+- [ ] As User B, try to change User B's own transaction `user_id` to User A's ID. The update must be rejected.
+- [ ] Without a session, confirm direct reads and writes to private transaction data are denied.
+- [ ] Confirm protected API routes reject missing or invalid sessions and never trust a client-supplied `user_id`.
+- [ ] Review views, RPC functions, triggers, Storage policies, grants, and server-side secrets for unintended access paths.
+- [ ] Run Supabase Security Advisors and resolve or explicitly accept each finding before public onboarding.
+- [ ] Delete the disposable test records and accounts after testing.
+
 ## Transaction capture and management
 - [ ] Users can manually create income and expense entries.
 - [ ] The input experience is fast, clear, mobile-friendly, and keyboard accessible.
@@ -45,14 +61,6 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] Empty states and large transaction histories display correctly.
 - [ ] Currency is displayed consistently and never silently mixed.
 
-## Offline and synchronisation
-- [ ] Manual entry works while connected.
-- [ ] Unsynced entries remain available after a page refresh.
-- [ ] UI distinguishes synced, locally saved, and pending transactions.
-- [ ] Pending entries sync when connectivity returns.
-- [ ] Retries do not create duplicates.
-- [ ] Failed synchronisation is visible and recoverable.
-
 ## AI assistant and financial intelligence
 - [ ] Answers are grounded in the authenticated user's actual transaction records.
 - [ ] AI cannot access another user's records.
@@ -83,9 +91,15 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] Gmail, Outlook, and any later Yahoo connector feed the same provider-independent ingestion pipeline.
 
 ## Mobile navigation and responsive layout
-- [ ] Opening the hamburger menu keeps the account and sign-out block visible above the mobile bottom navigation.
-- [ ] Tapping outside the open sidebar closes it.
-- [ ] Selecting a sidebar destination closes the mobile menu.
+- [ ] Sign in, sign out, and account creation work on a real phone browser.
+- [ ] The hamburger menu opens, closes on outside tap, and closes after selecting a destination.
+- [ ] The account and sign-out controls remain reachable in the sidebar.
+- [ ] Add, edit, and delete transactions work without clipped dialogs or inaccessible buttons.
+- [ ] Budgie capture works with the on-screen keyboard and keyboard dictation.
+- [ ] Transaction search, date filters, and type filters remain usable at phone width.
+- [ ] Long descriptions and large NGN amounts do not cause horizontal page overflow.
+- [ ] Loading, empty, error, and success messages are visible and do not cover important controls.
+- [ ] Rotate the device and test both portrait and landscape where supported.
 
 ## Reliability and deployment
 - [ ] App works on desktop and mobile browsers.
