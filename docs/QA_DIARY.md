@@ -191,3 +191,13 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - **File:** `src/components/SpreadsheetImport.tsx`.
 - **Commits:** `f7d535d`, `5403792`, `eb99228` (final regex correction).
 - **Verification:** Source updated; CI and deployed behaviour pending.
+
+## 2026-12-21 — Pre-beta readiness review
+- Added transaction editing to the production transaction list. Editing pre-fills the existing record, updates it through the authenticated Supabase client, and refreshes the local list after a successful save. The edit dialog stays in manual mode so it cannot accidentally start a new Budgie capture.
+- Removed the unfinished SMS import destination and placeholder workflow from `main`. The SMS placeholder remains on `feature/ai-spreadsheet-import` alongside the spreadsheet-import work; neither is exposed in production.
+- Removed the “All changes synced” sidebar indicator. The app has no offline queue or sync engine, and offline support is not a launch requirement.
+- Verified the live Supabase `public.transactions` table has RLS enabled and four owner-scoped policies: SELECT, INSERT, UPDATE, and DELETE. The UPDATE policy includes both `USING` and `WITH CHECK`.
+- Added a two-account RLS test plan to `QUALITY_ASSURANCE.md`, including direct Data API attempts to read, alter, delete, insert as another owner, and reassign `user_id`.
+- Supabase Security Advisor currently reports leaked-password protection is disabled. This remains a pre-onboarding security setting to enable or explicitly resolve.
+- The insights route currently caps its source query at 1,000 transactions. This is an application query limit, not a demonstrated Groq token limit; larger histories need a deliberate aggregation/chunking design and accuracy tests.
+- Verification status: GitHub source changes committed. The cross-account RLS attack tests, transaction-edit browser QA, lint/build, and production deployment have not yet been run in this review.
