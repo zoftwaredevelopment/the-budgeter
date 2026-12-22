@@ -24,6 +24,7 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] Confirm protected API routes reject missing or invalid sessions and never trust a client-supplied `user_id`.
 - [ ] Review views, RPC functions, triggers, Storage policies, grants, and server-side secrets for unintended access paths.
 - [ ] Run Supabase Security Advisors and resolve or explicitly accept each finding before public onboarding.
+- [ ] Enable Supabase leaked-password protection before public onboarding. This setting requires Supabase Pro or above; the current organization is on the Free plan, so this remains blocked unless the plan changes.
 - [ ] Delete the disposable test records and accounts after testing.
 
 ## Transaction capture and management
@@ -91,15 +92,8 @@ Use this checklist before considering a feature complete. Add tests where practi
 - [ ] Gmail, Outlook, and any later Yahoo connector feed the same provider-independent ingestion pipeline.
 
 ## Mobile navigation and responsive layout
-- [ ] Sign in, sign out, and account creation work on a real phone browser.
-- [ ] The hamburger menu opens, closes on outside tap, and closes after selecting a destination.
-- [ ] The account and sign-out controls remain reachable in the sidebar.
-- [ ] Add, edit, and delete transactions work without clipped dialogs or inaccessible buttons.
-- [ ] Budgie capture works with the on-screen keyboard and keyboard dictation.
-- [ ] Transaction search, date filters, and type filters remain usable at phone width.
-- [ ] Long descriptions and large NGN amounts do not cause horizontal page overflow.
-- [ ] Loading, empty, error, and success messages are visible and do not cover important controls.
-- [ ] Rotate the device and test both portrait and landscape where supported.
+- [x] Owner has tested the current mobile experience and considers it acceptable for the initial beta.
+- [ ] Collect and triage mobile usability or layout issues reported by beta users; fix confirmed defects based on severity.
 
 ## Reliability and deployment
 - [ ] App works on desktop and mobile browsers.
