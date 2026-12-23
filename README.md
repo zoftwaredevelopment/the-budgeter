@@ -2,7 +2,7 @@
 
 A personal finance app designed to make tracking money faster and more useful than a spreadsheet.
 
-The Budgeter combines flexible transaction capture, clear financial reporting, and AI-powered financial intelligence. Manual entry, SMS, email, and future bank integrations are different ways to feed one shared transaction pipeline.
+The Budgeter combines flexible transaction capture, multi-currency financial records, clear financial reporting, and AI-powered financial intelligence. Transactions retain their original currency; Budgie can analyse each currency separately and provide indicative currency conversions. Manual entry, SMS, email, and future bank integrations are different ways to feed one shared transaction pipeline.
 
 ## Product principle
 

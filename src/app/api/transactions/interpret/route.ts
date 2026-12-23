@@ -90,7 +90,7 @@ function validateInterpretation(value: unknown): Interpretation | null {
     if (
       !(type === null || type === "income" || type === "expense") ||
       !(amount === null || (typeof amount === "string" && /^\d{1,12}(\.\d{1,2})?$/.test(amount))) ||
-      !(currency === null || currency === "NGN") ||
+      !(currency === null || (typeof currency === "string" && /^[A-Z]{3}$/.test(currency))) ||
       !(description === null || (typeof description === "string" && description.length <= 160)) ||
       !(category === null || (typeof category === "string" && allowedCategories.has(category))) ||
       !(occurredOn === null || (typeof occurredOn === "string" && isValidDate(occurredOn)))
@@ -168,7 +168,7 @@ export async function POST(request: Request) {
             content: [
               "You interpret a user's natural-language message into proposed personal-finance transactions.",
               `The current date in Africa/Lagos is ${today}. Use it only when the user says today, yesterday, or another resolvable relative date.`,
-              "The user's default currency is NGN. Return NGN when the user gives an amount without naming a currency.",
+              "The user's default currency is NGN. Return NGN when the user gives an amount without naming a currency. When the user explicitly names a currency, return its three-letter ISO 4217 code (for example USD, GBP, EUR, CAD, AUD, ZAR, GHS, or KES). Never convert the amount during transaction capture.",
               "Never invent an amount, transaction type, merchant, purpose, or date. Leave unknown fields null.",
               "Use expense for money spent and income for money received only when the wording supports that interpretation.",
               "Keep description as a short, faithful label for what happened; do not turn the description into a category. Classify each transaction into exactly one of these existing categories when supported: Housing, Food & drink, Transport, Shopping, Bills & utilities, Health, Salary, Other. Infer semantically from the description and surrounding wording: fuel/petrol/taxi/bus fares -> Transport; groceries/restaurant/food -> Food & drink; rent -> Housing; electricity/water/internet/airtime bills -> Bills & utilities; medicine/clinic -> Health; clothes/electronics/household purchases -> Shopping; salary/wages -> Salary. These are examples, not exhaustive keyword rules. Never copy the description into category. Use Other only when the transaction is clear but none of the categories fit; use null when the meaning is too unclear to classify safely.",

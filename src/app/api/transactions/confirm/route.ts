@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       if (
         (type !== "income" && type !== "expense") ||
         typeof amount !== "string" ||
-        currency !== "NGN" ||
+        (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) ||
         typeof description !== "string" ||
         !description.trim() ||
         description.length > 160 ||
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
         user_id: user.id,
         transaction_type: type,
         amount_minor: amountMinor,
-        currency: "NGN",
+        currency,
         description: description.trim(),
         category: category?.trim() || "Other",
         occurred_on: occurredOn,
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase
       .from("transactions")
       .insert(rows)
-      .select("id,description,category,amount_minor,transaction_type,occurred_on");
+      .select("id,description,category,amount_minor,currency,transaction_type,occurred_on");
 
     if (error) {
       return NextResponse.json({ error: "The transactions could not be saved. Please try again." }, { status: 500 });

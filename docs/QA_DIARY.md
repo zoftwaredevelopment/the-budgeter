@@ -201,3 +201,16 @@ A running engineering log of bugs, fixes, product decisions, and meaningful impl
 - Supabase Security Advisor currently reports leaked-password protection is disabled. This remains a pre-onboarding security setting to enable or explicitly resolve.
 - The insights route currently caps its source query at 1,000 transactions. This is an application query limit, not a demonstrated Groq token limit; larger histories need a deliberate aggregation/chunking design and accuracy tests.
 - Verification status: GitHub source changes committed. The cross-account RLS attack tests, transaction-edit browser QA, lint/build, and production deployment have not yet been run in this review.
+
+
+## 2026-12-23 — Multi-currency transactions and Budgie conversion preview
+
+- Created feature branch `feature/multi-currency` from the current `main` production commit. No production branch changes or database migrations are included.
+- Reused the existing `transactions.currency` column. Transaction records retain their original currency rather than being converted into NGN at capture time.
+- Added currency-aware manual transaction capture and editing, Budgie transaction interpretation/review, transaction display, and a transaction currency filter.
+- Changed dashboard cash-flow and category calculations to operate within one currency at a time. Monthly summary cards are separated by currency; the cash-flow chart has a currency selector. No cross-currency arithmetic is performed without a conversion.
+- Changed Budgie's analysis dataset to group records and aggregates by currency and explicitly prohibit mixing amounts from different currencies.
+- Added a Budgie currency conversion tool using the latest available ExchangeRate-API reference rate. A confirmed conversion creates two linked ledger entries: an expense in the source currency and income in the destination currency. This is a bookkeeping record only; it does not initiate a bank transfer.
+- Exchange rates are indicative reference rates, not guaranteed bank, card, remittance, or market execution rates. The provider's update timestamp is shown to the user.
+- QA still required on the preview deployment: test each supported currency (NGN, USD, GBP, EUR, CAD, AUD, ZAR, GHS, KES), edit and delete, currency filters, Budgie parsing, per-currency dashboard totals, insights that mention multiple currencies, conversion quote, paired conversion entries, and mobile layout.
+- Verify that the Vercel preview deployment is accessible to invited testers before sharing it. Do not merge until these checks pass.
