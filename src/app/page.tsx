@@ -190,7 +190,7 @@ return <div className="app">{mobile&&<button className="mobile-menu-backdrop" ty
                     const response = await fetch("/api/transactions/confirm", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({transactions:aiDrafts.map(d => ({...d,category:d.category || null,currency:d.currency || "NGN"}))})});
                     const payload = await response.json();
                     if (!response.ok) throw new Error(payload.error || "Could not save transactions.");
-                    const saved = (payload.transactions || []).map((row:{id:string;description:string;category:string;amount_minor:number;transaction_type:"income"|"expense";occurred_on:string}) => ({id:row.id,description:row.description,category:row.category,amount:Number(row.amount_minor)/100,currency:row.currency,type:row.transaction_type,date:row.occurred_on}));
+                    const saved = (payload.transactions || []).map((row:{id:string;description:string;category:string;amount_minor:number;currency:string;transaction_type:"income"|"expense";occurred_on:string}) => ({id:row.id,description:row.description,category:row.category,amount:Number(row.amount_minor)/100,currency:row.currency,type:row.transaction_type,date:row.occurred_on}));
                     setTx(v => [...saved, ...v]);
                     setAiDrafts([]);
                     setAiStatus("idle");
