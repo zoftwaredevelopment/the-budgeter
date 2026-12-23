@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
+const supportedCurrencies = new Set(["NGN","USD","GBP","EUR","CAD","AUD","ZAR","GHS","KES"]);
+
 function toMinorUnits(value: string): number | null {
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
       if (
         (type !== "income" && type !== "expense") ||
         typeof amount !== "string" ||
-        (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) ||
+        (typeof currency !== "string" || !supportedCurrencies.has(currency)) ||
         typeof description !== "string" ||
         !description.trim() ||
         description.length > 160 ||
