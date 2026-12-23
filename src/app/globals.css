@@ -171,3 +171,16 @@
 .date-menu button:hover{background:#f7f3f0}
 .filter-select{min-height:37px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:0 12px;font-size:13px;font-weight:600}
 @media(max-width:760px){.date-filter{flex:1}.date-filter>.secondary,.filter-select{width:100%;justify-content:center}.filter-select{text-align:center}}
+
+
+/* Multi-currency and Budgie conversion */
+.fx-panel{margin-top:16px;display:grid;gap:15px}
+.fx-form{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;align-items:end;gap:12px}
+.fx-form label{display:grid;gap:7px;font-size:12px;font-weight:600;color:var(--ink)}
+.fx-form input,.fx-form select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:white;padding:11px;color:var(--ink);font-size:13px}
+.fx-quote{display:grid;gap:8px;padding:15px;border:1px solid var(--line);border-radius:10px;background:#fcfaf8}
+.fx-quote b{font-size:19px}
+.fx-quote span{font-size:13px;color:var(--ink)}
+.fx-quote small,.fx-quote p{font-size:11px;color:var(--muted);line-height:1.5}
+.fx-quote button{justify-self:start}
+@media(max-width:760px){.fx-form{grid-template-columns:1fr 1fr}.fx-form label:first-child{grid-column:1/-1}.fx-form button{grid-column:1/-1;width:100%}.fx-quote button{width:100%;justify-content:center}}

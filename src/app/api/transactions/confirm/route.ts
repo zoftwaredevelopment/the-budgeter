@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
+const supportedCurrencies = new Set(["NGN","USD","GBP","EUR","CAD","AUD","ZAR","GHS","KES"]);
+
 function toMinorUnits(value: string): number | null {
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
       if (
         (type !== "income" && type !== "expense") ||
         typeof amount !== "string" ||
-        currency !== "NGN" ||
+        (typeof currency !== "string" || !supportedCurrencies.has(currency)) ||
         typeof description !== "string" ||
         !description.trim() ||
         description.length > 160 ||
@@ -70,7 +72,7 @@ export async function POST(request: Request) {
         user_id: user.id,
         transaction_type: type,
         amount_minor: amountMinor,
-        currency: "NGN",
+        currency,
         description: description.trim(),
         category: category?.trim() || "Other",
         occurred_on: occurredOn,
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase
       .from("transactions")
       .insert(rows)
-      .select("id,description,category,amount_minor,transaction_type,occurred_on");
+      .select("id,description,category,amount_minor,currency,transaction_type,occurred_on");
 
     if (error) {
       return NextResponse.json({ error: "The transactions could not be saved. Please try again." }, { status: 500 });

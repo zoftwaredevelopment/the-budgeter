@@ -10,6 +10,7 @@ type TransactionRow = {
   amount_minor: number | string;
   transaction_type: "income" | "expense";
   occurred_on: string;
+  currency: string;
 };
 
 function majorUnits(minor: bigint): string {
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
 
     const { data, error } = await supabase
       .from("transactions")
-      .select("description,category,amount_minor,transaction_type,occurred_on")
+      .select("description,category,amount_minor,transaction_type,occurred_on,currency")
       .order("occurred_on", { ascending: false })
       .limit(1000);
 
@@ -54,62 +55,72 @@ export async function POST(request: Request) {
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    let income = BigInt(0);
-    let expenses = BigInt(0);
-    const categories = new Map<string, bigint>();
-    const months = new Map<string, { income: bigint; expenses: bigint; categories: Map<string, bigint> }>();
+    const groups = new Map<string, TransactionRow[]>();
     for (const row of rows) {
-      const amount = BigInt(String(row.amount_minor));
-      const category = row.category?.trim() || "Uncategorised";
-      const month = row.occurred_on.slice(0, 7);
-      const monthly = months.get(month) ?? { income: BigInt(0), expenses: BigInt(0), categories: new Map<string, bigint>() };
-      if (row.transaction_type === "income") {
-        income += amount;
-        monthly.income += amount;
-      } else {
-        expenses += amount;
-        categories.set(category, (categories.get(category) ?? BigInt(0)) + amount);
-        monthly.expenses += amount;
-        monthly.categories.set(category, (monthly.categories.get(category) ?? BigInt(0)) + amount);
-      }
-      months.set(month, monthly);
+      const group = groups.get(row.currency) ?? [];
+      group.push(row);
+      groups.set(row.currency, group);
     }
 
-    const categorySummary = [...categories.entries()]
-      .map(([category, amount]) => ({ category, expenses_ngn: majorUnits(amount) }))
-      .sort((a, b) => (BigInt(b.expenses_ngn.replace(".", "")) > BigInt(a.expenses_ngn.replace(".", "")) ? 1 : BigInt(b.expenses_ngn.replace(".", "")) < BigInt(a.expenses_ngn.replace(".", "")) ? -1 : 0))
-      .slice(0, 20);
-    const monthlySummary = [...months.entries()]
-      .sort(([a], [b]) => b.localeCompare(a))
-      .slice(0, 24)
-      .map(([month, totals]) => ({
-        month,
-        income_ngn: majorUnits(totals.income),
-        expenses_ngn: majorUnits(totals.expenses),
-        net_ngn: majorUnits(totals.income - totals.expenses),
-        expense_categories: [...totals.categories.entries()]
-          .map(([category, amount]) => ({ category, expenses_ngn: majorUnits(amount) }))
-          .sort((a, b) => Number(b.expenses_ngn) - Number(a.expenses_ngn)),
-      }));
+    const currencies = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([currency, currencyRows]) => {
+      let income = BigInt(0);
+      let expenses = BigInt(0);
+      const categories = new Map<string, bigint>();
+      const months = new Map<string, { income: bigint; expenses: bigint; categories: Map<string, bigint> }>();
 
-    const dataset = {
-      records_analysed: rows.length,
-      record_limit: 1000,
-      earliest_date_in_loaded_records: rows.reduce((min, row) => row.occurred_on < min ? row.occurred_on : min, rows[0].occurred_on),
-      latest_date_in_loaded_records: rows.reduce((max, row) => row.occurred_on > max ? row.occurred_on : max, rows[0].occurred_on),
-      all_loaded_records_income_ngn: majorUnits(income),
-      all_loaded_records_expenses_ngn: majorUnits(expenses),
-      all_loaded_records_net_ngn: majorUnits(income - expenses),
-      expense_categories: categorySummary,
-      monthly_totals: monthlySummary,
-      recent_transactions: rows.slice(0, 100).map(row => ({
-        date: row.occurred_on,
-        type: row.transaction_type,
-        amount_ngn: majorUnits(BigInt(String(row.amount_minor))),
-        description: row.description,
-        category: row.category || "Uncategorised",
-      })),
-    };
+      for (const row of currencyRows) {
+        const amount = BigInt(String(row.amount_minor));
+        const category = row.category?.trim() || "Uncategorised";
+        const month = row.occurred_on.slice(0, 7);
+        const monthly = months.get(month) ?? { income: BigInt(0), expenses: BigInt(0), categories: new Map<string, bigint>() };
+        if (row.transaction_type === "income") {
+          income += amount;
+          monthly.income += amount;
+        } else {
+          expenses += amount;
+          categories.set(category, (categories.get(category) ?? BigInt(0)) + amount);
+          monthly.expenses += amount;
+          monthly.categories.set(category, (monthly.categories.get(category) ?? BigInt(0)) + amount);
+        }
+        months.set(month, monthly);
+      }
+
+      const categorySummary = [...categories.entries()]
+        .map(([category, amount]) => ({ category, expenses: majorUnits(amount) }))
+        .sort((a, b) => Number(b.expenses) - Number(a.expenses))
+        .slice(0, 20);
+      const monthlySummary = [...months.entries()]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .slice(0, 24)
+        .map(([month, totals]) => ({
+          month,
+          income: majorUnits(totals.income),
+          expenses: majorUnits(totals.expenses),
+          net: majorUnits(totals.income - totals.expenses),
+          expense_categories: [...totals.categories.entries()]
+            .map(([category, amount]) => ({ category, expenses: majorUnits(amount) }))
+            .sort((a, b) => Number(b.expenses) - Number(a.expenses)),
+        }));
+
+      return {
+        currency,
+        records_analysed: currencyRows.length,
+        earliest_date: currencyRows.reduce((min, row) => row.occurred_on < min ? row.occurred_on : min, currencyRows[0].occurred_on),
+        latest_date: currencyRows.reduce((max, row) => row.occurred_on > max ? row.occurred_on : max, currencyRows[0].occurred_on),
+        income: majorUnits(income),
+        expenses: majorUnits(expenses),
+        net: majorUnits(income - expenses),
+        expense_categories: categorySummary,
+        monthly_totals: monthlySummary,
+        recent_transactions: currencyRows.slice(0, 100).map(row => ({
+          date: row.occurred_on,
+          type: row.transaction_type,
+          amount: majorUnits(BigInt(String(row.amount_minor))),
+          description: row.description,
+          category: row.category || "Uncategorised",
+        })),
+      };
+    });
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
@@ -124,21 +135,23 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         model: "openai/gpt-oss-20b",
-        max_completion_tokens: 700,
+        max_completion_tokens: 800,
         messages: [
           {
             role: "system",
             content: [
               "You are Budgie, a careful personal-finance assistant.",
               "Answer the user's question using only the supplied transaction dataset.",
-              "All amounts and aggregates in the dataset were calculated by trusted application code. Do not recalculate or contradict those aggregates.",
-              "Use monthly_totals for month-specific questions and expense_categories for category comparisons.",
-              "Do not invent transactions, dates, merchants, motives, or financial facts. If the dataset does not contain enough information, say so plainly.",
-              "The loaded dataset contains at most 1,000 of the user's most recent transactions. State this limitation when it matters, and never imply the records are a complete picture beyond the loaded date range.",
-              "Keep the answer concise, readable, non-judgemental, and specific. Use NGN for currency.",
+              "All amounts and aggregates in the dataset were calculated by trusted application code.",
+              "Transactions and aggregates are grouped by currency. Never add, subtract, compare, or imply a combined total across different currencies.",
+              "If the user asks for a total without specifying a currency and multiple currencies are present, report separate totals for each relevant currency or ask which currency they mean.",
+              "Use monthly_totals for month-specific questions and expense_categories for category comparisons within the same currency.",
+              "Do not invent transactions, dates, merchants, motives, exchange rates, or financial facts. Do not convert currencies unless a conversion rate is explicitly present in the supplied data.",
+              "The loaded dataset contains at most 1,000 of the user's most recent transactions. State this limitation when it matters.",
+              "Keep the answer concise, readable, non-judgemental, and always label each amount with its currency code.",
             ].join(" "),
           },
-          { role: "user", content: "Question: " + question + "\n\nVerified transaction data (JSON):\n" + JSON.stringify(dataset) },
+          { role: "user", content: "Question: " + question + "\n\nVerified transaction data grouped by currency (JSON):\n" + JSON.stringify({ records_analysed: rows.length, currencies }) },
         ],
       }),
       signal: AbortSignal.timeout(25_000),
